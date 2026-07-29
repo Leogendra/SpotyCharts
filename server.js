@@ -31,16 +31,15 @@ app.get("/fetch-artists", bearer_auth, async (req, res) => {
     try {
         const perLang = await run_ingest(lang);
         res.json({
-            ok: true,
-            lang,
-            durationMs: Date.now() - startedAt,
-            perLang,
+            "success": true,
+            "lang": lang,
+            "durationMs": Date.now() - startedAt,
         });
     } 
     catch (err) {
         console.error("[ingest] fatal:", err);
-        res.status(500).json({ ok: false, error: err.message });
-    } 
+        res.status(500).json({ "success": false, "error": err.message });
+    }
     finally {
         ingestRunning = false;
     }
