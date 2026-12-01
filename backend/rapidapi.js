@@ -22,7 +22,11 @@ async function fetch_rapid_overview(id) {
             err.retriable = false;
             throw err;
         }
-        return await res.json();
+        const json = await res.json();
+        if (!json?.data?.artist) {
+            throw new Error(`RapidAPI /artist_overview/${id} -> empty artist payload`);
+        }
+        return json;
     });
 }
 
