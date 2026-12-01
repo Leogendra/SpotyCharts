@@ -36,11 +36,11 @@ app.get("/fetch-artists", bearer_auth, async (req, res) => {
             durationMs: Date.now() - startedAt,
             perLang,
         });
-    } 
+    }
     catch (err) {
         console.error("[ingest] fatal:", err);
         res.status(500).json({ ok: false, error: err.message });
-    } 
+    }
     finally {
         ingestRunning = false;
     }

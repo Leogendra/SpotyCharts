@@ -15,7 +15,7 @@ function to_artist_record(rapidData) {
     const topSongs = items.slice(0, 3).map((item) => ({
         id: item.track.id,
         name: item.track.name,
-        playcount: item.track.playcount != null ? String(item.track.playcount) : "0",
+        playcount: (item.track.playcount != null) ? String(item.track.playcount) : "0",
     }));
     return {
         id: artist.id,
@@ -55,6 +55,9 @@ async function ingest_lang(lang, artistsConfig) {
         return { refreshed, preserved, errors, count: 0 };
     }
 
+    let done = 0;
+    const total = entries.length;
+    const isTTY = process.stdout.isTTY;
     const results = await Promise.all(
         entries.map((entry) =>
             limit(async () => {
@@ -66,12 +69,22 @@ async function ingest_lang(lang, artistsConfig) {
                 catch (err) {
                     errors.push({ id: entry.id, name: entry.name, error: err.message });
                     const fallback = existing.get(entry.id);
-                    if (fallback) preserved++;
+                    if (fallback) { preserved++; }
                     return fallback ?? null;
+                }
+                finally {
+                    done++;
+                    if (isTTY) {
+                        process.stdout.write(`\r[ingest ${lang}] fetching ${done}/${total}...`);
+                    }
+                    else {
+                        console.log(`[ingest ${lang}] fetching ${done}/${total}...`);
+                    }
                 }
             })
         )
     );
+    if (isTTY) { process.stdout.write("\n"); }
 
     const merged = results
         .filter((r) => r !== null)
